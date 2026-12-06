@@ -67,13 +67,14 @@
 
   <script>
     (function initSuketAktifWrapper() {
-      // Ganti URL di bawah ini dengan URL Web App Google Apps Script Suket Aktif Belajar Anda setelah Deploy
-      const GAS_SUKET_AKTIF_URL = 'https://script.google.com/macros/s/AKfycbzlj-8YF2xZEeLD0SEZmo12SiHOTmKA64nUX6V4UoTnEyq8WAA5ao2BuUb8wkzTif_x/exec';
+      // GANTI URL DI BAWAH INI DENGAN URL DEPLOYMENT WEB APP GOOGLE APPS SCRIPT ANDA (/exec)
+      const GAS_SUKET_AKTIF_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT_SUKET_AKTIF_ANDA/exec';
+
       const frame = document.getElementById('appFrame');
       const fallbackBar = document.getElementById('fallback-bar');
       const directLink = document.getElementById('directFrameLink');
 
-      // Menggabungkan query string (?token=...) maupun hash (#token=...) dari URL Portal Utama
+      // Menggabungkan query string (?token=... & ?sso_token=...) maupun hash (#token=...) dari URL Portal Utama
       function buildTargetUrl() {
         const target = new URL(GAS_SUKET_AKTIF_URL);
 
@@ -93,6 +94,13 @@
             }
           });
           target.hash = rawHash;
+        }
+
+        // Pastikan parameter token & sso_token selalu dikirimkan ke doGet(e) Google Apps Script
+        const activeTok = target.searchParams.get('token') || target.searchParams.get('sso_token');
+        if (activeTok) {
+          target.searchParams.set('token', activeTok);
+          target.searchParams.set('sso_token', activeTok);
         }
 
         return target.toString();
