@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suket Aktif Belajar - SDN Kapuk 01</title>
+  <link rel="icon" type="image/png" href="logo-sdnkapuk01.png" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #f9f6f0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    iframe#appFrame {
+      width: 100%;
+      height: 100dvh;
+      border: none;
+      display: block;
+    }
+    #fallback-bar {
+      display: none;
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      background: rgba(74, 24, 11, 0.96);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      font-size: 12px;
+      align-items: center;
+      gap: 10px;
+      max-width: 92vw;
+    }
+    #fallback-bar a {
+      background: #fbbf24;
+      color: #4a180b;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <iframe
+    id="appFrame"
+    src="about:blank"
+    title="Suket Aktif Belajar - SDN Kapuk 01"
+    allow="fullscreen; clipboard-read; clipboard-write"
+  ></iframe>
+
+  <div id="fallback-bar">
+    <span>Sesi terhambat di browser?</span>
+    <a id="directFrameLink" href="#" target="_top" rel="noopener noreferrer">Buka Langsung</a>
+  </div>
+
+  <script>
+    (function initSuketAktifWrapper() {
+      // Ganti URL di bawah ini dengan URL Web App Google Apps Script Suket Aktif Belajar Anda setelah Deploy
+      const GAS_SUKET_AKTIF_URL = 'https://script.google.com/macros/s/AKfycbzlj-8YF2xZEeLD0SEZmo12SiHOTmKA64nUX6V4UoTnEyq8WAA5ao2BuUb8wkzTif_x/exec';
+      const frame = document.getElementById('appFrame');
+      const fallbackBar = document.getElementById('fallback-bar');
+      const directLink = document.getElementById('directFrameLink');
+
+      // Menggabungkan query string (?token=...) maupun hash (#token=...) dari URL Portal Utama
+      function buildTargetUrl() {
+        const target = new URL(GAS_SUKET_AKTIF_URL);
+
+        const searchParams = new URLSearchParams(window.location.search);
+        searchParams.forEach(function (val, key) {
+          if (val !== '') {
+            target.searchParams.set(key, val);
+          }
+        });
+
+        const rawHash = (window.location.hash || '').replace(/^#/, '');
+        if (rawHash) {
+          const hashParams = new URLSearchParams(rawHash);
+          hashParams.forEach(function (val, key) {
+            if (val !== '') {
+              target.searchParams.set(key, val);
+            }
+          });
+          target.hash = rawHash;
+        }
+
+        return target.toString();
+      }
+
+      const finalUrl = buildTargetUrl();
+      directLink.href = finalUrl;
+
+      let loaded = false;
+      frame.addEventListener('load', function () {
+        if (frame.src && frame.src !== 'about:blank') {
+          loaded = true;
+        }
+      });
+
+      frame.src = finalUrl;
+
+      setTimeout(function () {
+        if (!loaded) {
+          fallbackBar.style.display = 'flex';
+        }
+      }, 6500);
+
+      // Menjaga navigasi tetap berada di dalam wrapper GitHub Pages
+      history.pushState(null, '', location.href);
+      window.addEventListener('popstate', function () {
+        history.pushState(null, '', location.href);
+      });
+    })();
+  </script>
+</body>
+</html>
